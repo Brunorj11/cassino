@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --theme-bg: #090B10;
+    --theme-surface: #0F131C;
+    --theme-surface-alt: #151B27;
+    --theme-header: #0B0E16;
+    --theme-accent: #F59E0B;
+    --theme-accent-fg: #090B10;
+    --theme-secondary: #D4AF37;
+    --theme-border: #1E293B;
+  }
+
+  html, body {
+    font-family: var(--font-sans);
+    background-color: var(--theme-bg);
+    color: #F1F5F9;
+    scroll-behavior: smooth;
+    transition: background-color 220ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Mapeamento suave das superfícies principais para os 12 temas dinâmicos do Admin */
+[data-aurum-theme] .bg-\[\#090B10\] {
+  background-color: var(--theme-bg) !important;
+}
+
+[data-aurum-theme] .bg-\[\#0B0E16\] {
+  background-color: var(--theme-header) !important;
+}
+
+[data-aurum-theme] .bg-\[\#0F131C\],
+[data-aurum-theme] .bg-\[\#111622\] {
+  background-color: var(--theme-surface) !important;
+}
+
+[data-aurum-theme] .bg-\[\#141925\] {
+  background-color: var(--theme-surface-alt) !important;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Subtle custom scrollbar bound to active theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--theme-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-accent);
+}
+

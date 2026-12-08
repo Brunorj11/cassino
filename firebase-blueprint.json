@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private user account and profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "enum": ["player", "affiliate", "agent", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "referralCode": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredByCode": { "type": "string", "maxLength": 24 },
+        "referredByUid": { "type": "string", "maxLength": 128 },
+        "emailVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "referralCode", "emailVerified", "createdAt", "updatedAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Device session record for session control",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "deviceLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "browserInfo": { "type": "string", "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "deviceLabel", "isActive", "lastActiveAt", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public ranking summary without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "virtualScore": { "type": "number" },
+        "gamesPlayed": { "type": "integer" },
+        "biggestMultiplier": { "type": "number" },
+        "tier": { "type": "string", "enum": ["Bronze", "Prata", "Ouro", "Safira", "Imperial"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "virtualScore", "gamesPlayed", "biggestMultiplier", "tier", "updatedAt"]
+    },
+    "Agent": {
+      "title": "Agent",
+      "description": "Affiliate and agent hierarchy profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "code": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tier": { "type": "integer" },
+        "parentAgentUid": { "type": "string", "maxLength": 128 },
+        "totalReferrals": { "type": "integer" },
+        "totalSubagents": { "type": "integer" },
+        "visitsCount": { "type": "integer" },
+        "conversionRate": { "type": "number" },
+        "virtualCommissionEarned": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "code", "tier", "totalReferrals", "totalSubagents", "visitsCount", "conversionRate", "virtualCommissionEarned", "status", "createdAt", "updatedAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Tracked user referral attribution",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referrerCode": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level": { "type": "integer" },
+        "status": { "type": "string", "enum": ["registered", "active"] },
+        "virtualBonusAwarded": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referrerCode", "referredUid", "referredName", "level", "status", "virtualBonusAwarded", "createdAt"]
+    },
+    "ReferralClick": {
+      "title": "ReferralClick",
+      "description": "Tracked referral link visit",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerUid": { "type": "string", "maxLength": 128 },
+        "sourcePage": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "sourcePage", "createdAt"]
+    },
+    "VirtualWallet": {
+      "title": "VirtualWallet",
+      "description": "Demo virtual credits wallet with no monetary value",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "balance": { "type": "number" },
+        "totalEarned": { "type": "number" },
+        "totalWagered": { "type": "number" },
+        "lastDailyClaimAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "balance", "totalEarned", "totalWagered", "updatedAt"]
+    },
+    "VirtualTransaction": {
+      "title": "VirtualTransaction",
+      "description": "Immutable virtual credit transaction ledger",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["welcome_bonus", "daily_reload", "game_bet", "game_win", "referral_bonus", "admin_adjust"] },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "gameId": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "type", "amount", "balanceAfter", "description", "createdAt"]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "Demo game catalog item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 140 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "engineType": { "type": "string", "enum": ["slots", "cards", "roulette", "mines", "crash", "dice"] },
+        "thumbnailUrl": { "type": "string", "maxLength": 300 },
+        "accentTheme": { "type": "string", "enum": ["gold", "blue", "crimson", "emerald"] },
+        "isPopular": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "minDemoBet": { "type": "number" },
+        "maxDemoBet": { "type": "number" },
+        "rtpDemo": { "type": "number" },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "categorySlug", "engineType", "accentTheme", "isPopular", "isNew", "isActive", "minDemoBet", "maxDemoBet", "rtpDemo", "sortOrder", "updatedAt"]
+    },
+    "GameCategory": {
+      "title": "GameCategory",
+      "description": "Game catalog category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "iconName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "slug", "name", "iconName", "sortOrder", "isActive"]
+    },
+    "GameSession": {
+      "title": "GameSession",
+      "description": "Played demo match session log",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "gameId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "gameTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "betAmount": { "type": "number" },
+        "winAmount": { "type": "number" },
+        "multiplier": { "type": "number" },
+        "outcome": { "type": "string", "enum": ["win", "loss", "push"] },
+        "summary": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "gameId", "gameTitle", "categorySlug", "betAmount", "winAmount", "multiplier", "outcome", "createdAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Promotional carousel banner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "ctaLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "targetView": { "type": "string", "enum": ["lobby", "games", "agency", "wallet", "ranking"] },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subtitle", "ctaLabel", "targetView", "imageUrl", "isActive", "sortOrder", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Platform announcement or user notification",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["promo", "system", "agency"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "targetUid", "category", "isActive", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "moderator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Permission": {
+      "title": "Permission",
+      "description": "Role-based access control permissions matrix",
+      "type": "object",
+      "properties": {
+        "roleId": { "type": "string", "enum": ["player", "affiliate", "agent", "admin"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "canManageUsers": { "type": "boolean" },
+        "canManageAgents": { "type": "boolean" },
+        "canManageGames": { "type": "boolean" },
+        "canManageBanners": { "type": "boolean" },
+        "canViewAuditLogs": { "type": "boolean" },
+        "canEditSettings": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleId", "label", "canManageUsers", "canManageAgents", "canManageGames", "canManageBanners", "canViewAuditLogs", "canEditSettings", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and security audit trail",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Global platform configuration",
+      "type": "object",
+      "properties": {
+        "platformName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "welcomeBonusCredits": { "type": "number" },
+        "dailyReloadCredits": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "announcementTicker": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platformName", "welcomeBonusCredits", "dailyReloadCredits", "maintenanceMode", "supportEmail", "announcementTicker", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User support ticket",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userEmail", "subject", "message", "status", "createdAt"]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Non-PII referral code lookup mapping code to owner UID",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tier": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUid", "tier", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profile and role record"
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UserSession" },
+      "description": "Active and recent user device sessions"
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public ranking scoreboard without PII"
+    },
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/Agent" },
+      "description": "Affiliate and agent hierarchy records"
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/Referral" },
+      "description": "Referral attribution records"
+    },
+    "/referral_clicks/{clickId}": {
+      "schema": { "$ref": "#/entities/ReferralClick" },
+      "description": "Referral link click and visit tracking"
+    },
+    "/virtual_wallets/{userId}": {
+      "schema": { "$ref": "#/entities/VirtualWallet" },
+      "description": "User demo virtual credits wallet"
+    },
+    "/virtual_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/VirtualTransaction" },
+      "description": "Immutable virtual credit transaction ledger"
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Demo games catalog"
+    },
+    "/game_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/GameCategory" },
+      "description": "Game categories"
+    },
+    "/game_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GameSession" },
+      "description": "User demo game play history"
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Promotional lobby banners"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Platform and user notifications"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin records"
+    },
+    "/permissions/{roleId}": {
+      "schema": { "$ref": "#/entities/Permission" },
+      "description": "Role permissions matrix"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin and security audit logs"
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Global platform settings"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User support tickets"
+    },
+    "/referral_codes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCode" },
+      "description": "Non-PII referral code lookup"
+    }
+  }
+}

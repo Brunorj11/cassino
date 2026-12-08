@@ -1,0 +1,6 @@
+{
+  "name": "AurumPlay — Plataforma de Jogos Demonstrativos & Afiliados",
+  "description": "Plataforma web mobile-first de jogos demonstrativos com créditos virtuais, hierarquia de agentes e afiliados, e painel administrativo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

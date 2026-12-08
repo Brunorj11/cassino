@@ -1,0 +1,63 @@
+===========================================================================
+AURUMPLAY — GUIA COMPLETO DE INSTALAÇÃO NO CPANEL (PHP 8.1+ & MYSQL 8/MARIADB)
+===========================================================================
+
+CONTEÚDO DO PACOTE EXPORTADO:
+- /database.sql          -> Banco completo com 36 tabelas e seeds iniciais
+- /api/                  -> Back-end completo em PHP 8+ PDO MySQL (20 endpoints + .htaccess)
+- /src/                  -> Código-fonte React + TypeScript + Tailwind CSS
+- /public/.htaccess      -> Proteção contra acesso ao .env/SQL e rotas SPA
+- /.env.example          -> Modelo de variáveis de ambiente para produção
+- /dist/                 -> Build pronta para subir direto para public_html (gerada via npm run build)
+
+PASSO A PASSO NO CPANEL:
+
+1) CRIAR BANCO DE DADOS MYSQL NO CPANEL:
+   - Acesse "Assistente de Banco de Dados MySQL" (ou "Bancos de Dados MySQL").
+   - Crie um banco de dados e um usuário MySQL com TODOS OS PRIVILÉGIOS marcados.
+   - Anote: Nome do Banco, Usuário, Senha e Host (geralmente localhost ou 127.0.0.1).
+
+2) IMPORTAR O ARQUIVO database.sql:
+   - Abra o "phpMyAdmin" no cPanel.
+   - Selecione o banco recém-criado à esquerda.
+   - Clique na aba "Importar", envie o arquivo "database.sql" e clique em "Executar".
+   - Confirme que todas as 36 tabelas foram criadas.
+
+3) COMPILAR O FRONT-END (SE FOR SUBIR DA PASTA RAIZ):
+   - No seu computador (com Node.js 18+):
+     npm install
+     npm run build
+   - Isso gera a pasta /dist/ contendo index.html, assets/, src/assets/, api/ e .htaccess.
+   - (Caso a pasta /dist/ já esteja incluída e atualizada, basta compactar o conteúdo de /dist/ em um .zip).
+
+4) ENVIAR OS ARQUIVOS PARA O PUBLIC_HTML:
+   - No cPanel -> "Gerenciador de Arquivos" -> entre em public_html/ (ou pasta do seu domínio).
+   - Envie o conteúdo da pasta /dist/ (ou compacte os arquivos de dentro de /dist/ em um .zip, envie e clique em "Extrair").
+   - Certifique-se de que os arquivos ocultos (.htaccess) estejam visíveis nas Configurações do Gerenciador de Arquivos.
+   - Garanta que /public_html/api/, /public_html/index.html, /public_html/assets/ e /public_html/.htaccess fiquem na raiz do domínio.
+
+5) CONFIGURAR O ARQUIVO .env NA RAIZ DO DOMÍNIO:
+   - Crie o arquivo /public_html/.env (usando /.env.example como base) com:
+     DB_HOST="127.0.0.1"
+     DB_PORT="3306"
+     DB_NAME="seu_usuario_nomebanco"
+     DB_USER="seu_usuario_mysql"
+     DB_PASS="sua_senha_mysql"
+     API_JWT_SECRET="COLOQUE_AQUI_UMA_CHAVE_ALEATORIA_DE_64_CARACTERES"
+     GATEWAY_ENCRYPTION_KEY="COLOQUE_AQUI_OUTRA_CHAVE_ALEATORIA_FORTE"
+     CORS_ALLOWED_ORIGIN="https://seudominio.com.br"
+   - Dica: O arquivo .htaccess já bloqueia o acesso externo ao .env e ao database.sql.
+
+6) PERMISSÃO DA PASTA DE UPLOADS DE BANNERS:
+   - Crie (se ainda não existir) a pasta /public_html/uploads/banners/ com permissão 0755.
+   - O sistema cria automaticamente um .htaccess dentro dela bloqueando execução de scripts PHP.
+
+7) PRIMEIRO ACESSO ADMIN MASTER:
+   - Abra https://seudominio.com.br no navegador.
+   - Clique em "Entrar" -> aba "Cadastro" ou use a ativação inicial de Super Admin para reivindicar a conta principal.
+   - No Painel Admin, configure:
+     * 12 Temas de Cores e Banners / Popups
+     * Gateways PIX (SuitPay, Paggue, Digito Pay, Ezze Pay, Pix Up, BS Pay, Volut, ExpfyPay, Force One Pay)
+     * Provedores de API de Jogos (5% a 10% GGR)
+     * RTP Global, Rollover, Bônus de Depósito, CPA N1/N2/N3 e Meta Pixel/CAPI
+     * Roleta Convide & Saque, Promoções e Mineração Programada 2026!
